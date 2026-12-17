@@ -14,7 +14,7 @@ El dominio y la cuenta de correo suelen depender del servicio de informática: p
 ## Instalación
 
 ```bash
-git clone <URL de este repositorio> calculadoras
+git clone https://github.com/jtorreci/calculadoras-examen.git calculadoras
 cd calculadoras
 cp .env.example .env
 chmod 600 .env

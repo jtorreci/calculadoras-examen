@@ -17,7 +17,7 @@ Aplicación web para que un centro universitario gestione el préstamo de sus ca
 Solo necesitas Docker. No hace falta dominio ni servidor de correo.
 
 ```bash
-git clone <URL de este repositorio> calculadoras
+git clone https://github.com/jtorreci/calculadoras-examen.git calculadoras
 cd calculadoras
 docker compose -f compose.demo.yml up --build
 ```
@@ -49,3 +49,9 @@ export DEBUG=1 INITIAL_STOCK=50 APPROVER_EMAILS=direccion@unex.es PUBLIC_BASE_UR
 
 cd frontend && npm ci && npm run dev          # en otro terminal: http://localhost:3000
 ```
+
+## Licencia
+
+© 2026 Jesus Torrecilla Pinero. Publicado bajo la [Licencia Pública de la Unión Europea, EUPL-1.2](LICENSE) ([texto oficial en español](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32017D0863)).
+
+Puedes usarlo, adaptarlo y compartirlo. Si distribuyes una versión modificada o la ofreces como servicio, debes facilitar su código en las condiciones de la licencia.
