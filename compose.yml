@@ -1,0 +1,80 @@
+# Préstamo de calculadoras: despliegue completo. La configuración va en .env (ver docs/despliegue.md).
+#
+#   docker compose up -d --build
+#
+# La app escucha solo en 127.0.0.1:APP_PORT. Con COMPOSE_PROFILES=caddy en el .env se levanta además un Caddy
+# que publica https://DOMAIN con certificado automático.
+name: calculadoras
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: calculadoras
+      POSTGRES_USER: calculadoras
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calculadoras -d calculadoras"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ALLOWED_HOSTS: ${DOMAIN:?Falta DOMAIN en .env}
+      CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
+      PUBLIC_BASE_URL: https://${DOMAIN}${URL_PREFIX:-}
+      FORCE_SCRIPT_NAME: ${URL_PREFIX:-}
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: calculadoras
+      DB_USER: calculadoras
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request as r; r.urlopen(r.Request('http://127.0.0.1:8000/health/', headers={'Host': os.environ['ALLOWED_HOSTS'], 'X-Forwarded-Proto': 'https'}), timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - backend
+      - default
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [caddy]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:8000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+    depends_on:
+      - app
+
+volumes:
+  postgres_data:
+  caddy_data:
+
+networks:
+  # Interna: la base de datos no tiene salida ni se ve desde fuera.
+  backend:
+    internal: true
+  default: {}

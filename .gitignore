@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/staticfiles/
+backend/frontend_dist/
+.pytest_cache/
+.coverage
+backend/db.sqlite3

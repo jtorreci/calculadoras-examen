@@ -1,0 +1,22 @@
+# Prueba en tu ordenador: sin dominio, sin .env y sin correo real (los correos salen en el registro).
+# Los datos se pierden al borrar el contenedor. NO usar en producción.
+#
+#   docker compose -f compose.demo.yml up --build      -> http://localhost:8000
+# Si el puerto 8000 está ocupado: APP_PORT=8017 docker compose -f compose.demo.yml up --build
+name: calculadoras-demo
+
+services:
+  app:
+    build: .
+    environment:
+      DEBUG: "1"
+      PUBLIC_BASE_URL: http://localhost:${APP_PORT:-8000}
+      CENTER_NAME: Centro de prueba
+      CALCULATOR_MODEL: Casio FX-82MS-2
+      INITIAL_STOCK: "50"
+      APPROVER_EMAILS: direccion@unex.es
+      CONSERJERIA_EMAILS: conserjeria@unex.es
+      APPROVAL_NOTIFY_EMAILS: direccion@unex.es
+      GUNICORN_WORKERS: "1"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
